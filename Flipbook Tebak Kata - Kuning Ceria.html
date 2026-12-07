@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffd23f">
+<title>Flipbook Tebak Kata – Unplugged Coding</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2b2256;--ink2:#40337a;--yel:#ffd23f;--yel2:#ffe98a;--pink:#e83a7f;--blue:#2f6fe0;--green:#14916a;--orange:#e8590c;--purple:#6f42f5;
+--coral:var(--pink);--mint:#fff08a;--cream:#fff4b8;--paper:#fffdf5;--ok:#12915f;--bad:#d63a52;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100%;
+background:radial-gradient(#fffc 2.5px,transparent 3px) 0 0/30px 30px,linear-gradient(135deg,#ffe56b,#ffc93c 55%,#ffb703);
+font-family:'Open Sans',system-ui,sans-serif;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:14px 10px;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+background:
+radial-gradient(circle at 7% 12%,var(--pink) 0 16px,transparent 17px),
+radial-gradient(circle at 93% 16%,var(--blue) 0 22px,transparent 23px),
+radial-gradient(circle at 12% 86%,var(--green) 0 20px,transparent 21px),
+radial-gradient(circle at 90% 84%,var(--purple) 0 14px,transparent 15px),
+radial-gradient(circle at 50% 3%,#fff 0 30px,transparent 31px),
+radial-gradient(circle at 3% 50%,#fff 0 34px,transparent 35px),
+radial-gradient(circle at 97% 52%,#fff 0 28px,transparent 29px),
+radial-gradient(circle at 70% 97%,#fff 0 30px,transparent 31px),
+radial-gradient(circle at 28% 6%,var(--orange) 0 9px,transparent 10px),
+radial-gradient(circle at 80% 93%,var(--pink) 0 10px,transparent 11px);
+animation:drift 7s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateY(-12px) scale(1.02)}}
+h1,h2,h3{font-family:'Archivo Black',Impact,sans-serif;font-weight:400;margin:0}
+.book,.nav{position:relative;z-index:1}
+.book{width:min(94vw,560px);height:min(76vh,740px);perspective:1800px}
+.page{--acc:var(--pink);position:absolute;inset:0;transform-origin:left center;transition:transform .85s cubic-bezier(.5,.1,.2,1);backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:6px 18px 18px 6px;background:var(--paper);box-shadow:0 18px 40px #7a4a0066,0 0 0 3px #fff,inset 8px 0 14px -8px #0003;overflow:hidden;display:flex;flex-direction:column}
+.page:nth-child(2){--acc:var(--pink)}.page:nth-child(3){--acc:var(--blue)}.page:nth-child(4){--acc:var(--green)}
+.page:nth-child(6){--acc:var(--orange)}.page:nth-child(7){--acc:var(--pink)}.page:nth-child(8){--acc:var(--blue)}.page:nth-child(9){--acc:var(--green)}
+.page::before{content:'';position:absolute;left:0;right:0;top:0;height:9px;z-index:3;background:linear-gradient(90deg,var(--pink),var(--orange),var(--yel),var(--green),var(--blue),var(--purple))}
+.page::after{content:'';position:absolute;right:-34px;bottom:34px;width:120px;height:120px;border-radius:50%;background:var(--acc);opacity:.14;pointer-events:none;z-index:0}
+.page.flipped{transform:rotateY(-180deg);pointer-events:none}
+.in{position:relative;z-index:1;flex:1;overflow:auto;padding:clamp(22px,4.5vw,36px) clamp(18px,4.5vw,34px) 8px}
+.pn{position:relative;z-index:1;padding:6px 20px 12px;font-size:12px;font-weight:700;color:#7a5c00;display:flex;justify-content:space-between}
+.tag{display:table;background:var(--acc);color:#fff;font-weight:700;font-size:12px;letter-spacing:.08em;padding:5px 12px;border-radius:999px;margin-bottom:10px;box-shadow:0 3px 0 #0003}
+h2{font-size:clamp(22px,5.4vw,30px);line-height:1.2;color:var(--ink);margin-bottom:14px;display:inline-block;background:linear-gradient(transparent 62%,var(--yel) 62%);padding:0 4px}
+p,li{font-size:clamp(14px,3.6vw,16px);line-height:1.6}
+p{margin:0 0 10px}
+ol,ul{padding-left:22px;margin:0 0 10px}
+li{margin-bottom:6px}
+ol li::marker{color:var(--pink);font-weight:700}
+ul li::marker{color:var(--orange)}
+b{color:var(--ink)}
+.dark{--acc:var(--yel);color:#fff}
+.dark h2{color:#fff;background:linear-gradient(transparent 62%,#ffffff33 62%)}
+.dark b{color:#fff}
+.dark .tag{color:var(--ink);background:var(--yel)}
+.dark .pn{color:var(--mint)}
+.dark::after{background:#fff;opacity:.14}
+.page:nth-child(5){background:linear-gradient(160deg,#6f42f5,#2f6fe0)}
+.page:nth-child(10){background:linear-gradient(160deg,#ff4d8d,#8b4dff)}
+.cover{--acc:var(--yel);justify-content:center;text-align:center;background:radial-gradient(#fff9 2.5px,transparent 3px) 0 0/26px 26px,linear-gradient(160deg,#fff3a0,#ffd23f 60%,#ffb703);color:var(--ink);padding:30px}
+.cover>*{position:relative;z-index:1}
+.cover::after{background:#fff;opacity:.5;width:180px;height:180px;right:-60px;bottom:-50px}
+.cover h1{font-size:clamp(34px,10vw,56px);line-height:1.05;margin:14px 0;color:var(--ink);text-shadow:3px 3px 0 #fff,6px 6px 0 var(--pink)}
+.cover .sub{display:inline-block;margin:0 auto;background:#fff;color:var(--ink);font-weight:700;letter-spacing:.06em;font-size:13px;padding:6px 14px;border-radius:999px;box-shadow:0 4px 0 var(--orange)}
+.cover p{color:var(--ink);font-weight:600}
+.sp{position:absolute!important;font-size:clamp(20px,5vw,30px);animation:twinkle 2.2s ease-in-out infinite;z-index:1;pointer-events:none}
+@keyframes twinkle{50%{transform:scale(1.35) rotate(15deg);opacity:.7}}
+.row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.bx{width:clamp(34px,10vw,48px);height:clamp(40px,11.5vw,54px);background:#fff;color:var(--ink);border-radius:10px;border:2px solid var(--ink);display:grid;place-items:center;font-family:'Archivo Black',sans-serif;font-size:clamp(18px,5vw,26px);box-shadow:0 4px 0 var(--orange);animation:bob 2.4s ease-in-out infinite}
+.bx:nth-child(2n){animation-delay:.3s}.bx:nth-child(3n){animation-delay:.6s}
+.cover .bx{color:#fff;border-color:#fff}
+.cover .bx:nth-child(6n+1){background:var(--pink);box-shadow:0 4px 0 #9c1f55}
+.cover .bx:nth-child(6n+2){background:var(--blue);box-shadow:0 4px 0 #1c4aa0}
+.cover .bx:nth-child(6n+3){background:var(--green);box-shadow:0 4px 0 #0a6046}
+.cover .bx:nth-child(6n+4){background:var(--purple);box-shadow:0 4px 0 #4527b0}
+.cover .bx:nth-child(6n+5){background:var(--orange);box-shadow:0 4px 0 #a03a05}
+.cover .bx:nth-child(6n){background:#ff5ea0;box-shadow:0 4px 0 #b02a66}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.toc a,.btn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;cursor:pointer;font:inherit;font-weight:700;font-size:15px;color:var(--ink);background:var(--cream);padding:10px 14px;border-radius:12px;margin-bottom:8px;text-decoration:none;box-shadow:0 3px 0 #e6b800;transition:transform .15s,background .15s}
+.toc a:hover,.toc a:focus-visible{background:var(--yel);transform:translateX(5px)}
+.toc b{background:var(--pink);color:#fff;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;flex:none}
+.toc a:nth-of-type(8n+2) b{background:var(--blue)}.toc a:nth-of-type(8n+3) b{background:var(--green)}.toc a:nth-of-type(8n+4) b{background:var(--orange)}
+.toc a:nth-of-type(8n+5) b{background:var(--purple)}.toc a:nth-of-type(8n+6) b{background:var(--pink)}.toc a:nth-of-type(8n+7) b{background:var(--blue)}.toc a:nth-of-type(8n+8) b{background:var(--green)}
+.cta{display:inline-flex;justify-content:center;width:auto;background:var(--pink);color:#fff;border:0;padding:12px 22px;border-radius:999px;font:700 15px 'Open Sans',sans-serif;cursor:pointer;text-decoration:none;box-shadow:0 4px 0 #a82459;transition:transform .15s}
+.cta:hover{filter:brightness(1.08);transform:translateY(-2px)}
+.cta.alt{background:var(--purple);box-shadow:0 4px 0 #3d2299}
+.code{background:var(--ink);color:#fff;border-radius:12px;padding:12px 14px;font:600 13.5px/1.7 ui-monospace,Menlo,Consolas,monospace;margin:8px 0;overflow-x:auto;border:2px solid var(--yel)}
+.code i{color:var(--yel);font-style:normal}
+.tw{overflow-x:auto}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13.5px;min-width:300px;border-radius:10px;overflow:hidden;border:2px solid var(--orange)}
+th{background:linear-gradient(90deg,var(--orange),var(--pink));color:#fff;text-align:left;padding:9px}
+td{padding:9px;border-bottom:1px solid #f3dc7a}
+tbody tr:nth-child(odd) td{background:#fff8d4}
+tbody tr:nth-child(even) td{background:#fff}
+.card{background:linear-gradient(135deg,#fff4b8,#ffe98a);border-left:6px solid var(--acc);padding:10px 14px;border-radius:10px;margin:10px 0;box-shadow:0 3px 0 #0001}
+.game .clue{font-weight:700;font-size:16px;background:linear-gradient(135deg,var(--purple),var(--pink));color:#fff;padding:12px 14px;border-radius:12px;margin-bottom:8px;box-shadow:0 4px 0 #3d2299}
+.game input{width:clamp(34px,10vw,48px);height:clamp(40px,11.5vw,54px);border:2px solid var(--ink);border-radius:10px;text-align:center;font:400 clamp(18px,5vw,26px) 'Archivo Black',sans-serif;background:#fff;color:var(--ink);text-transform:uppercase;padding:0;box-shadow:0 3px 0 var(--yel)}
+.game input:focus{outline:3px solid var(--pink);outline-offset:1px;background:#fffbe0}
+.game .ok input{border-color:var(--ok);background:#dcf7e8}.game .no input{border-color:var(--bad);background:#ffe3df}
+#fb{min-height:64px;font-weight:600;font-size:14.5px}
+.good{color:var(--ok)}.bad{color:var(--bad)}
+.bar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:8px;flex-wrap:wrap}
+.score{font-weight:700;background:var(--yel);color:var(--ink);padding:5px 14px;border-radius:999px;box-shadow:0 3px 0 #e6a700}
+.nav{display:flex;gap:10px;align-items:center;width:min(94vw,560px);justify-content:space-between}
+.nav button{background:#fff;color:var(--ink);border:0;font:700 14px 'Open Sans',sans-serif;padding:10px 16px;border-radius:999px;cursor:pointer;min-height:44px;box-shadow:0 4px 0 #e09b00;transition:transform .15s}
+.nav button:hover:not(:disabled){transform:translateY(-2px)}
+.nav button:disabled{opacity:.45;cursor:default}
+.nav button:focus-visible,.cta:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.dots{display:flex;gap:5px}.dots i{width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #0002;transition:.3s}.dots i.on{background:var(--pink);width:24px;border-radius:6px}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+.page.cur .in>*,.cover.cur>*:not(.sp){animation:rise .6s backwards}
+.page.cur .in>*:nth-child(2){animation-delay:.08s}.page.cur .in>*:nth-child(3){animation-delay:.16s}.page.cur .in>*:nth-child(4){animation-delay:.24s}.page.cur .in>*:nth-child(5){animation-delay:.32s}.page.cur .in>*:nth-child(n+6){animation-delay:.4s}
+.cover.cur>*:nth-child(2){animation-delay:.1s}.cover.cur>*:nth-child(3){animation-delay:.2s}.cover.cur>*:nth-child(4){animation-delay:.3s}.cover.cur>*:nth-child(5){animation-delay:.4s}
+.game .in{position:relative}
+.game .ok{animation:pop .5s}.game .no{animation:shake .5s}
+.cf{position:absolute;top:40%;left:50%;width:9px;height:13px;border-radius:2px;pointer-events:none;animation:fly 1.1s ease-out forwards}
+.stage{position:relative;min-height:clamp(250px,70vw,300px);background:linear-gradient(160deg,#6f42f5,#2f6fe0 60%,#2bb5e8);border-radius:14px;border:3px solid var(--yel);overflow:hidden;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 10px 40px;text-align:center}
+.stage .big{font-size:clamp(34px,10vw,50px);animation:pop .6s}
+.stage .cl{font-weight:700;font-size:clamp(12px,3.4vw,15px)}
+.stage .bx{width:clamp(28px,8vw,38px);height:clamp(34px,9.5vw,44px);font-size:clamp(16px,4.4vw,22px);animation:none}
+.stage .bx.ok{background:#bff0d6;box-shadow:0 4px 0 var(--ok);animation:pop .5s}
+.stage .bx.no{background:#ffd3c8;box-shadow:0 4px 0 var(--bad);animation:shake .5s}
+.stage .sub{position:absolute;left:8px;right:8px;bottom:8px;background:#000b;padding:5px 8px;border-radius:6px;font-size:clamp(11px,3vw,13px)}
+.good2{color:#9ff0c4}.bad2{color:#ffc2b5}
+.mc{background:#0006;border-radius:8px;padding:6px 10px;font:600 clamp(10px,2.8vw,12px)/1.6 ui-monospace,Menlo,monospace;text-align:left}
+.hl{background:var(--pink);color:#fff;border-radius:3px;padding:0 4px}
+.vc{display:flex;gap:8px;align-items:center;margin-top:10px}
+.vc button{background:var(--pink);color:#fff;border:0;border-radius:999px;font:700 14px 'Open Sans',sans-serif;padding:10px 14px;min-height:44px;cursor:pointer;white-space:nowrap;box-shadow:0 3px 0 #a82459}
+.vc input{flex:1;min-width:0;accent-color:var(--pink)}
+.vc span{font-size:12px;font-weight:700;color:#7a5c00}
+@media (prefers-reduced-motion:reduce){body::before,.sp{animation:none}.page{transition:none}.bx,.stage *,.cf,.page.cur .in>*,.cover.cur>*,.game .ok,.game .no{animation:none!important}}
+</style>
+</head>
+<body>
+<main class="book" id="book" aria-label="Flipbook Tebak Kata">
+
+<section class="page cover" aria-label="Halaman 1: Sampul">
+  <span class="sp" style="top:7%;left:9%" aria-hidden="true">⭐</span>
+  <span class="sp" style="top:12%;right:10%;animation-delay:.5s" aria-hidden="true">✨</span>
+  <span class="sp" style="bottom:12%;left:8%;animation-delay:1s" aria-hidden="true">🎈</span>
+  <span class="sp" style="bottom:9%;right:12%;animation-delay:1.4s" aria-hidden="true">🌈</span>
+  <div class="sub">TUGAS ICT · UNPLUGGED CODING</div>
+  <div class="row" aria-hidden="true"><div class="bx">T</div><div class="bx">E</div><div class="bx">B</div><div class="bx">A</div><div class="bx">K</div></div>
+  <div class="row" aria-hidden="true"><div class="bx">K</div><div class="bx">A</div><div class="bx">T</div><div class="bx">A</div></div>
+  <h1>Permainan<br>Tebak Kata</h1>
+  <p>Belajar konsep coding <b>Branching</b> tanpa gawai, lewat kotak huruf.</p>
+  <div><button class="cta" onclick="go(1)">Mulai Membaca →</button></div>
+</section>
+
+<section class="page" aria-label="Halaman 2: Daftar Isi">
+  <div class="in toc"><span class="tag">📚 DAFTAR ISI</span><h2>Isi Flipbook</h2>
+    <a href="#" data-g="2"><b>1</b>Pengantar</a>
+    <a href="#" data-g="3"><b>2</b>Cara Bermain</a>
+    <a href="#" data-g="4"><b>3</b>Konsep Branching</a>
+    <a href="#" data-g="5"><b>4</b>Penerapan dalam Permainan</a>
+    <a href="#" data-g="6"><b>5</b>Video Demo Tebak Kata</a>
+    <a href="#" data-g="7"><b>6</b>Aktivitas: Main Tebak Kata</a>
+    <a href="#" data-g="8"><b>7</b>Rangkuman</a>
+    <a href="#" data-g="9"><b>8</b>Penutup &amp; Sumber</a>
+  </div><div class="pn"><span>Navigasi cepat</span><span>2</span></div>
+</section>
+
+<section class="page" aria-label="Halaman 3: Pengantar">
+  <div class="in"><span class="tag">💡 PENGANTAR</span><h2>Apa itu Tebak Kata?</h2>
+    <p>Tebak Kata adalah permainan membaca sebuah petunjuk, lalu menebak jawabannya. Jawaban ditulis dengan mengisi <b>satu huruf pada setiap kotak</b> sampai membentuk sebuah kata.</p>
+    <p>Permainan ini cocok untuk <b>Unplugged Coding</b>, yaitu belajar berpikir seperti pembuat program tanpa gawai atau laptop. Alat yang dibutuhkan hanya:</p>
+    <ul><li>kertas berisi pertanyaan dan kotak huruf,</li><li>pensil atau alat tulis.</li></ul>
+    <div class="card"><b>Contoh.</b> Petunjuk: <i>Hewan apa yang memiliki belalai dan tubuh besar?</i>
+      <div class="row" style="justify-content:flex-start" role="img" aria-label="Lima kotak kosong untuk jawaban"><div class="bx" style="animation:none"></div><div class="bx" style="animation:none"></div><div class="bx" style="animation:none"></div><div class="bx" style="animation:none"></div><div class="bx" style="animation:none"></div></div></div>
+  </div><div class="pn"><span>Pengantar</span><span>3</span></div>
+</section>
+
+<section class="page" aria-label="Halaman 4: Cara Bermain">
+  <div class="in"><span class="tag">🎲 CARA BERMAIN</span><h2>8 Langkah Mudah</h2>
+    <ol>
+      <li>Siapkan kertas berisi petunjuk dan kotak kosong.</li>
+      <li>Pilih satu pembaca soal; pemain lain menebak.</li>
+      <li>Pemain mendengarkan petunjuk.</li>
+      <li>Tulis satu huruf pada setiap kotak.</li>
+      <li>Setelah penuh, periksa susunan hurufnya.</li>
+      <li>Jika salah: tidak ada poin, jawaban benar ditampilkan.</li>
+      <li>Jika benar: dapat poin, lanjut ke pertanyaan berikutnya.</li>
+      <li>Poin terbanyak di akhir menjadi pemenang. 🏆</li>
+    </ol>
+  </div><div class="pn"><span>Cara Bermain</span><span>4</span></div>
+</section>
+
+<section class="page dark" aria-label="Halaman 5: Konsep Branching">
+  <div class="in"><span class="tag">🧠 KONSEP CODING</span><h2>Branching (Percabangan)</h2>
+    <p>Branching adalah proses mengambil keputusan berdasarkan kondisi tertentu. Dalam Tebak Kata, langkah berikutnya bergantung pada benar atau salahnya jawaban.</p>
+    <div class="code"><i>JIKA</i> jawaban benar:<br>&nbsp;&nbsp;Berikan poin<br>&nbsp;&nbsp;Lanjut ke pertanyaan berikutnya<br><i>JIKA TIDAK:</i><br>&nbsp;&nbsp;Tidak mendapat poin<br>&nbsp;&nbsp;Tampilkan jawaban yang benar</div>
+    <p><b style="color:var(--mint)">IF (Jika)</b> → jawaban benar, dapat poin.<br><b style="color:#ffc48a">ELSE (Jika tidak)</b> → jawaban salah, jawaban benar ditampilkan.</p>
+  </div><div class="pn"><span>Konsep Branching</span><span>5</span></div>
+</section>
+
+<section class="page" aria-label="Halaman 6: Penerapan Branching">
+  <div class="in"><span class="tag">🔀 PENERAPAN</span><h2>Branching dalam Tebak Kata</h2>
+    <div class="tw"><table><thead><tr><th>Kondisi</th><th>Penerapan Branching</th></tr></thead><tbody>
+      <tr><td>Pemain memasukkan jawaban</td><td>Jawaban diperiksa berdasarkan kata yang dimaksud.</td></tr>
+      <tr><td>Jawaban benar</td><td>Mendapat poin dan lanjut ke pertanyaan berikutnya.</td></tr>
+      <tr><td>Jawaban salah</td><td>Tidak mendapat poin; jawaban benar ditampilkan.</td></tr>
+      <tr><td>Semua pertanyaan selesai</td><td>Permainan berakhir; poin dihitung untuk menentukan pemenang.</td></tr></tbody></table></div>
+    <div class="card">Tonton video demo di halaman berikutnya, lalu coba sendiri dan amati cabang mana yang terjadi setiap kali kamu menjawab.</div>
+  </div><div class="pn"><span>Penerapan</span><span>6</span></div>
+</section>
+
+<section class="page" aria-label="Halaman 7: Video Demo">
+  <div class="in"><span class="tag">🎬 VIDEO DEMO</span><h2>Lihat Tebak Kata Beraksi</h2>
+    <div class="stage" id="stg" role="group" aria-label="Video animasi demo permainan Tebak Kata, dengan subtitle"></div>
+    <div class="vc"><button id="vp">▶ Putar</button><input id="vr" type="range" min="0" max="180" value="0" aria-label="Posisi video"><span id="vtm">0:00</span><button id="vs" aria-label="Suara video" aria-pressed="true">🔊</button></div>
+    <p style="font-size:13px;margin-top:8px">Subtitle tampil di bagian bawah video. Geser bilah untuk memilih bagian tertentu.</p>
+  </div><div class="pn"><span>Video Demo</span><span>7</span></div>
+</section>
+
+<section class="page game" aria-label="Halaman 8: Aktivitas Tebak Kata">
+  <div class="in"><span class="tag">🎮 AKTIVITAS INTERAKTIF</span>
+    <div class="bar" style="margin:0 0 8px"><h2 style="margin:0">Ayo Main!</h2><span class="score" id="sc" aria-live="polite">Poin: 0</span></div>
+    <div id="qn" style="font-size:12px;font-weight:700;color:#7a5c00"></div>
+    <div class="clue" id="clue"></div>
+    <div class="row" id="boxes" role="group" aria-label="Kotak jawaban"></div>
+    <div id="fb" aria-live="polite"></div>
+    <div class="bar"><button class="cta alt" id="chk">Periksa</button><button class="cta" id="nx" hidden>Lanjut →</button></div>
+  </div><div class="pn"><span>Aktivitas</span><span>8</span></div>
+</section>
+
+<section class="page" aria-label="Halaman 9: Rangkuman">
+  <div class="in"><span class="tag">⭐ RANGKUMAN</span><h2>Poin Penting</h2>
+    <ul>
+      <li>Tebak Kata dimainkan dengan mengisi <b>satu huruf per kotak</b>.</li>
+      <li>Permainan ini termasuk konsep <b>Branching</b> pada Unplugged Coding.</li>
+      <li><b>Jika benar</b> → dapat poin, lanjut. <b>Jika salah</b> → tanpa poin, jawaban ditampilkan.</li>
+      <li>Pemenang adalah pemain dengan poin terbanyak.</li>
+      <li>Konsep pengambilan keputusan bisa dipelajari tanpa gawai atau laptop.</li>
+    </ul>
+    <div class="card"><b>Kesimpulan:</b> Tebak Kata melatih kita memutuskan tindakan berdasarkan hasil jawaban, inti dari percabangan dalam coding.</div>
+  </div><div class="pn"><span>Rangkuman</span><span>9</span></div>
+</section>
+
+<section class="page dark" aria-label="Halaman 10: Penutup dan Sumber">
+  <div class="in"><span class="tag">🎊 PENUTUP</span><h2>Terima Kasih! 🎉</h2>
+    <p>Kamu sudah mengenal Tebak Kata dan konsep Branching. Ingin versi digitalnya?</p>
+    <p><a class="cta" style="background:var(--yel);color:var(--ink);box-shadow:0 4px 0 #c9a000" href="https://scratch.mit.edu/projects/1447097086" target="_blank" rel="noopener">Buka Proyek Scratch ↗</a></p>
+    <p><button class="cta alt" style="background:#fff;color:var(--ink);box-shadow:0 4px 0 #c9a000" onclick="go(0)">↺ Baca dari Awal</button></p>
+    <h3 style="font-size:16px;margin-top:16px;color:var(--mint)">Sumber &amp; Hak Cipta</h3>
+    <p style="font-size:13px;color:#fff">Materi: Tugas ICT – Unplugged Coding, Permainan Tebak Kata. Ilustrasi dibuat sendiri dengan kode (CSS) dan emoji sistem. Font: Archivo Black &amp; Open Sans (lisensi SIL OFL).</p>
+  </div><div class="pn"><span>ICT dalam Manajemen Pendidikan</span><span>10</span></div>
+</section>
+</main>
+
+<nav class="nav" aria-label="Navigasi halaman">
+  <button id="pv" aria-label="Halaman sebelumnya">← Kembali</button>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <button id="nt" aria-label="Halaman berikutnya">Lanjut →</button>
+</nav>
+
+<script>
+const P=[...document.querySelectorAll('.page')],D=document.getElementById('dots');
+let cur=0;
+P.forEach(()=>D.appendChild(document.createElement('i')));
+function go(n){
+  n=Math.max(0,Math.min(P.length-1,n));const prev=cur;cur=n;if(typeof vpause==='function'&&n!==6)vpause();
+  P.forEach((p,i)=>{p.classList.toggle('flipped',i<n);p.classList.toggle('cur',i===n);p.style.zIndex=i<n?100+i:(i===n?200:P.length-i);p.inert=i!==n;p.setAttribute('aria-hidden',i!==n)});
+  if(n>prev)P[n-1].style.zIndex=300;else if(n<prev)P[n].style.zIndex=300;
+  [...D.children].forEach((d,i)=>d.classList.toggle('on',i===n));
+  pv.disabled=n===0;nt.disabled=n===P.length-1;
+  try{history.replaceState(null,'','#p'+(n+1))}catch(e){}
+}
+const pv=document.getElementById('pv'),nt=document.getElementById('nt');
+pv.onclick=()=>go(cur-1);nt.onclick=()=>go(cur+1);
+document.querySelectorAll('[data-g]').forEach(a=>a.onclick=e=>{e.preventDefault();go(+a.dataset.g)});
+addEventListener('keydown',e=>{if(/INPUT/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+let sx=null;const bk=document.getElementById('book');
+bk.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
+bk.addEventListener('touchend',e=>{if(sx===null)return;const d=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(d)>70&&!/INPUT/.test(e.target.tagName))go(cur+(d<0?1:-1))});
+
+/* Permainan Tebak Kata: percabangan IF–ELSE */
+const Q=[["Hewan apa yang memiliki belalai dan tubuh besar?","GAJAH"],["Kumpulan perintah yang dijalankan komputer disebut …","PROGRAM"],["Komputer jinjing tipis yang mudah dibawa ke mana-mana?","LAPTOP"],["Kata pertama dalam instruksi percabangan: … jawaban benar, berikan poin.","JIKA"],["Tempat menulis satu huruf pada permainan Tebak Kata?","KOTAK"]];
+let qi=0,score=0,done=false;
+const $=id=>document.getElementById(id),bx=$('boxes'),fb=$('fb'),chk=$('chk'),nx=$('nx');
+function render(){
+  const [c,a]=Q[qi];done=false;bx.className='row';bx.innerHTML='';fb.innerHTML='';nx.hidden=true;chk.hidden=false;
+  $('qn').textContent='Pertanyaan '+(qi+1)+' dari '+Q.length+' · '+a.length+' huruf';$('clue').textContent=c;
+  [...a].forEach((_,i)=>{const t=document.createElement('input');t.maxLength=1;t.setAttribute('aria-label','Huruf ke-'+(i+1));t.autocomplete='off';
+    t.oninput=()=>{t.value=t.value.replace(/[^a-zA-Z]/g,'').toUpperCase();if(t.value&&t.nextSibling)t.nextSibling.focus()};
+    t.onkeydown=e=>{if(e.key==='Backspace'&&!t.value&&t.previousSibling)t.previousSibling.focus();if(e.key==='Enter')check()};bx.appendChild(t)});
+}
+function check(){
+  if(done)return;const a=Q[qi][1],g=[...bx.children].map(i=>i.value).join('');
+  if(g.length<a.length){fb.innerHTML='<span class="bad">Isi semua kotak dulu, ya.</span>';return}
+  done=true;chk.hidden=true;nx.hidden=false;
+  if(g===a){score++;burst();bx.className='row ok';fb.innerHTML='<span class="good">✅ <b>JIKA</b> jawaban benar → kamu dapat +1 poin, lanjut ke pertanyaan berikutnya.</span>'}
+  else{bx.className='row no';fb.innerHTML='<span class="bad">❌ <b>JIKA TIDAK</b> → tidak ada poin. Jawaban yang benar: <b>'+a+'</b></span>'}
+  $('sc').textContent='Poin: '+score;nx.textContent=qi===Q.length-1?'Lihat Hasil':'Lanjut →';
+}
+function next(){
+  if(qi<Q.length-1){qi++;render();bx.firstChild.focus();return}
+  bx.innerHTML='';$('clue').textContent='Permainan selesai! 🎉';$('qn').textContent='Semua pertanyaan sudah dijawab';
+  fb.innerHTML='Skor akhirmu <b>'+score+' dari '+Q.length+'</b>. '+(score>=4?'Hebat, kamu pemenangnya! 🏆':'Ayo coba lagi untuk poin lebih banyak.');
+  chk.hidden=true;nx.textContent='↺ Main Lagi';nx.hidden=false;nx.onclick=()=>{qi=0;score=0;$('sc').textContent='Poin: 0';nx.onclick=next;render()};
+}
+function cfHTML(n){let h='';for(let i=0;i<n;i++){const a=i/n*6.283,d=70+(i*37%60);h+='<i class="cf" style="--x:'+(Math.cos(a)*d|0)+'px;--y:'+(Math.sin(a)*d-30|0)+'px;--r:'+(i*47%360)+'deg;background:'+['#e83a7f','#2f6fe0','#ffd23f','#14916a','#6f42f5','#e8590c'][i%6]+'"></i>'}return h}
+function burst(){const w=document.createElement('div');w.innerHTML=cfHTML(24);const p=document.querySelector('.game .in');[...w.children].forEach(c=>p.appendChild(c));setTimeout(()=>p.querySelectorAll('.cf').forEach(c=>c.remove()),1300)}
+
+/* Video demo animasi (diputar lewat kode, lengkap dengan subtitle & efek suara) */
+const VD=18,GA='GAJAH',GB='JADI';let vt=0,vpl=false,vsn=true,vlast=0,vk='',AC;
+const vstg=$('stg'),vp=$('vp'),vr=$('vr');
+function bxs(w,n,c){let h='';for(let i=0;i<w.length;i++)h+='<div class="bx '+c+'">'+(i<n?w[i]:'')+'</div>';return '<div class="row">'+h+'</div>'}
+function mc(h){return '<div class="mc"><span class="'+(h==1?'hl':'')+'">JIKA benar → poin, lanjut</span><br><span class="'+(h==2?'hl':'')+'">JIKA TIDAK → tampilkan jawaban</span></div>'}
+function vst(t){
+ if(t<2.5)return['a','<div class="big">🎬</div><div class="cl">Demo: Tebak Kata beraksi</div>','Lihat bagaimana permainan berjalan.'];
+ if(t<10){const n=t<4.5?0:Math.min(5,Math.floor((t-4.5)/.7)+1),r=t>=8.2;
+  return['b'+n+(r?'r':''),'<div class="big">🐘</div><div class="cl">Hewan apa yang memiliki belalai dan tubuh besar?</div>'+bxs(GA,n,r?'ok':'')+(r?'<div class="cl good2">✅ Benar! +1 poin</div>'+cfHTML(16):'')+mc(r?1:0),r?'JIKA jawaban benar → dapat poin.':n?'Pemain menulis satu huruf pada setiap kotak.':'Pemain membaca petunjuk.']}
+ if(t<15.5){const n=t<11?0:Math.min(4,Math.floor((t-11)/.7)+1),r=t>=13.8;
+  return['c'+n+(r?'r':''),'<div class="big">🤔</div><div class="cl">Kata pertama dalam instruksi percabangan?</div>'+bxs(GB,n,r?'no':'')+(r?'<div class="cl bad2">❌ Salah. Jawaban: JIKA</div>':'')+mc(r?2:0),r?'JIKA TIDAK → tanpa poin, jawaban benar ditampilkan.':'Kali ini pemain menebak dengan huruf yang kurang tepat.']}
+ return['d','<div class="big">🏆</div><div class="cl">Skor: 1 dari 2</div><div class="cl">Sekarang giliranmu, main di halaman berikutnya!</div>','Permainan selesai, poin dihitung.'];
+}
+function tn(f,d,ty,at){const c=AC,o=c.createOscillator(),g=c.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(.12,c.currentTime+at);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+at+d);o.connect(g);g.connect(c.destination);o.start(c.currentTime+at);o.stop(c.currentTime+at+d)}
+function vsfx(k){if(!AC)return;try{if(/^b\dr$/.test(k))[880,1320].forEach((f,i)=>tn(f,.25,'sine',i*.12));else if(/^c\dr$/.test(k))tn(150,.5,'sawtooth',0);else if(k==='d')[660,880,1100].forEach((f,i)=>tn(f,.2,'triangle',i*.12));else if(/^[bc][1-9]$/.test(k))tn(520+k[1]*40,.08,'square',0)}catch(e){}}
+function vdraw(){const [k,h,s]=vst(vt);if(k!==vk){vk=k;vstg.innerHTML=h+'<div class="sub">'+s+'</div>';if(vpl&&vsn)vsfx(k)}vr.value=vt*10;$('vtm').textContent='0:'+String(Math.floor(vt)).padStart(2,'0')}
+function vloop(ts){if(!vpl)return;vt=Math.min(VD,vt+(ts-vlast)/1000);vlast=ts;vdraw();if(vt>=VD){vpause();return}requestAnimationFrame(vloop)}
+function vplay(){if(vt>=VD)vt=0;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}vpl=true;vp.textContent='⏸ Jeda';vlast=performance.now();requestAnimationFrame(vloop)}
+function vpause(){vpl=false;vp.textContent=vt>=VD?'↺ Ulang':'▶ Putar'}
+vp.onclick=()=>vpl?vpause():vplay();
+vr.oninput=()=>{vt=vr.value/10;vk='';vdraw();if(!vpl)vpause()};
+$('vs').onclick=()=>{vsn=!vsn;$('vs').textContent=vsn?'🔊':'🔇';$('vs').setAttribute('aria-pressed',vsn)};
+vdraw();
+
+chk.onclick=check;nx.onclick=next;render();
+const h=parseInt((location.hash||'').slice(2));go(h>0?h-1:0);
+</script>
+</body>
+</html>
